@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsightAI — Project Presentation</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-card: #121a33;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.15);
+      --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .deck { height: 100vh; position: relative; }
+
+    .slide {
+      display: none;
+      height: 100vh;
+      padding: 3rem 4rem;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(99, 102, 241, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(6, 182, 212, 0.08), transparent);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    h1 {
+      font-size: 3.2rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--accent-light);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.35rem;
+      color: var(--text-muted);
+      max-width: 700px;
+      line-height: 1.6;
+    }
+
+    .gradient-text {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+
+    .badge {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .badge.accent {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: var(--accent-light);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .card p, .card li {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .card ul { list-style: none; margin-top: 0.5rem; }
+    .card ul li::before { content: "→ "; color: var(--accent); }
+
+    .icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+
+    .stat {
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .stat .value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat .label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .arch-diagram {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-top: 1rem;
+      font-family: "Cascadia Code", "Fira Code", monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .arch-diagram .hl { color: var(--accent-light); font-weight: 600; }
+    .arch-diagram .ok { color: var(--success); }
+    .arch-diagram .warn { color: var(--warning); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--accent-light);
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    td { color: var(--text-muted); }
+    td code {
+      background: rgba(99, 102, 241, 0.12);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--accent-light);
+    }
+
+    .timeline {
+      display: flex;
+      gap: 0;
+      margin-top: 1.5rem;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 1.2rem;
+      left: 5%;
+      right: 5%;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      padding-top: 2.5rem;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      top: 0.85rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .timeline-item.done::before { background: var(--success); }
+    .timeline-item.future::before { background: var(--text-muted); }
+
+    .timeline-item h4 { font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .timeline-item p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .mockup {
+      background: #1a1f35;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .mockup-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #0f1428;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-bar span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 280px;
+    }
+
+    .mockup-sidebar {
+      background: #0f1428;
+      padding: 1rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .mockup-sidebar div {
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .mockup-sidebar div.active {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--accent-light);
+    }
+
+    .mockup-main { padding: 1.25rem; }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .mini-chart {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      height: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-chart .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 70px;
+      margin-top: 0.5rem;
+    }
+
+    .mini-chart .bar {
+      flex: 1;
+      background: var(--gradient);
+      border-radius: 3px 3px 0 0;
+      opacity: 0.8;
+    }
+
+    .insight-pill {
+      display: inline-block;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin: 0.2rem;
+    }
+
+    .insight-pill.up { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+    .insight-pill.down { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .insight-pill.info { background: rgba(99, 102, 241, 0.15); color: var(--accent-light); }
+
+    .nav {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      display: flex;
+      gap: 0.5rem;
+      z-index: 100;
+    }
+
+    .nav button {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .nav button:hover {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--accent);
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--gradient);
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    .slide-num {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .logo {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-light);
+      margin-bottom: 2rem;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+
+    @media (max-width: 900px) {
+      .slide { padding: 2rem; }
+      h1 { font-size: 2rem; }
+      .grid-2, .grid-3, .grid-4, .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="deck" id="deck">
+
+    <!-- Slide 1: Title -->
+    <section class="slide active" data-slide="1">
+      <div class="logo">INSIGHTAI</div>
+      <h1><span class="gradient-text">AI-Powered Analytics</span><br />& Insights Platform</h1>
+      <p class="subtitle">
+        Transform raw data into actionable intelligence with machine learning,
+        real-time dashboards, and natural-language insights.
+      </p>
+      <div class="badge-row">
+        <span class="badge accent">Python</span>
+        <span class="badge accent">ReactJS</span>
+        <span class="badge accent">PostgreSQL</span>
+        <span class="badge">Scikit-learn</span>
+        <span class="badge">TensorFlow</span>
+        <span class="badge">FastAPI</span>
+      </div>
+    </section>
+
+    <!-- Slide 2: Problem -->
+    <section class="slide" data-slide="2">
+      <h2>The Problem</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="icon">📊</div>
+          <h3>Data Overload</h3>
+          <p>Organizations collect terabytes of data but lack tools to surface meaningful patterns quickly. Analysts spend 80% of time on data prep, not insights.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔍</div>
+          <h3>Fragmented Tools</h3>
+          <p>BI dashboards, ML notebooks, and SQL clients live in silos. Context switching kills productivity and delays decision-making.</p>
+        </div>
+        <div class="card">
+          <div class="icon">⏱️</div>
+          <h3>Slow Time-to-Insight</h3>
+          <p>Building custom ML pipelines takes weeks. Business users wait days for reports that are outdated by the time they arrive.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🎯</div>
+          <h3>Missed Opportunities</h3>
+          <p>Anomalies, churn signals, and demand forecasts go undetected until revenue is already impacted.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Solution -->
+    <section class="slide" data-slide="3">
+      <h2>Our Solution — InsightAI</h2>
+      <p class="subtitle" style="margin-bottom: 1.5rem;">
+        A unified platform that ingests data, trains ML models, and delivers
+        AI-generated insights through an intuitive React dashboard.
+      </p>
+      <div class="grid-4">
+        <div class="card stat">
+          <div class="value">10×</div>
+          <div class="label">Faster insights</div>
+        </div>
+        <div class="card stat">
+          <div class="value">5</div>
+          <div class="label">Built-in ML models</div>
+        </div>
+        <div class="card stat">
+          <div class="value">Real-time</div>
+          <div class="label">Anomaly detection</div>
+        </div>
+        <div class="card stat">
+          <div class="value">NL</div>
+          <div class="label">Query interface</div>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top: 1.5rem;">
+        <div class="card">
+          <h3>Ingest</h3>
+          <p>Connect PostgreSQL, CSV, APIs, and streaming sources with zero-code connectors.</p>
+        </div>
+        <div class="card">
+          <h3>Analyze</h3>
+          <p>Auto-train forecasting, classification, clustering, and anomaly models on your data.</p>
+        </div>
+        <div class="card">
+          <h3>Act</h3>
+          <p>Receive alerts, export reports, and ask questions in plain English.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Features -->
+    <section class="slide" data-slide="4">
+      <h2>Key Features</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>📈 Interactive Dashboards</h3>
+          <ul>
+            <li>Drag-and-drop chart builder</li>
+            <li>Real-time KPI widgets</li>
+            <li>Custom date ranges &amp; filters</li>
+            <li>Export to PDF / CSV</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🤖 ML Model Hub</h3>
+          <ul>
+            <li>One-click model training</li>
+            <li>Versioning &amp; A/B comparison</li>
+            <li>Auto-hyperparameter tuning</li>
+            <li>Model performance metrics</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>💬 Natural Language Queries</h3>
+          <ul>
+            <li>"Show revenue by region last quarter"</li>
+            <li>SQL generation from plain text</li>
+            <li>Context-aware follow-ups</li>
+            <li>Insight summarization</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🚨 Smart Alerts</h3>
+          <ul>
+            <li>Anomaly-based triggers</li>
+            <li>Threshold &amp; trend rules</li>
+            <li>Slack / email / webhook delivery</li>
+            <li>Alert history &amp; audit log</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Tech Stack -->
+    <section class="slide" data-slide="5">
+      <h2>Technology Stack</h2>
+      <div class="two-col">
+        <div>
+          <div class="card" style="margin-bottom: 1rem;">
+            <h3>Frontend — ReactJS</h3>
+            <p>React 18, TypeScript, Recharts, TanStack Query, Tailwind CSS. SPA with role-based access and WebSocket live updates.</p>
+          </div>
+          <div class="card" style="margin-bottom: 1rem;">
+            <h3>Backend — Python</h3>
+            <p>FastAPI for REST + WebSocket APIs. Celery workers for async ML jobs. Pydantic schemas, JWT auth, OpenAPI docs.</p>
+          </div>
+          <div class="card">
+            <h3>Database — PostgreSQL</h3>
+            <p>Primary data store with TimescaleDB extension for time-series. pgvector for embedding search. Redis for caching.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom: 1rem;">
+            <h3>ML / AI Layer</h3>
+            <ul>
+              <li>Scikit-learn — classical ML</li>
+              <li>TensorFlow / Keras — deep learning</li>
+              <li>Prophet — time-series forecasting</li>
+              <li>Isolation Forest — anomaly detection</li>
+              <li>spaCy + sentence-transformers — NLP</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Infrastructure</h3>
+            <ul>
+              <li>Docker &amp; Docker Compose</li>
+              <li>GitHub Actions CI/CD</li>
+              <li>AWS / GCP deployment ready</li>
+              <li>Prometheus + Grafana monitoring</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Architecture -->
+    <section class="slide" data-slide="6">
+      <h2>System Architecture</h2>
+      <div class="arch-diagram"><span class="hl">┌─────────────────────────────────────────────────────────────────────┐</span>
+<span class="hl">│                        CLIENT LAYER (ReactJS)                       │</span>
+<span class="hl">│  Dashboard │ Model Hub │ NL Query │ Alerts │ Reports │ Settings    │</span>
+<span class="hl">└──────────────────────────────┬──────────────────────────────────────┘</span>
+                               │ HTTPS / WSS
+<span class="hl">┌──────────────────────────────▼──────────────────────────────────────┐</span>
+<span class="hl">│                     API GATEWAY (FastAPI)                           │</span>
+<span class="hl">│         Auth (JWT) │ Rate Limit │ Request Validation                │</span>
+<span class="hl">└──────┬──────────────────┬──────────────────┬──────────────────────┘</span>
+       │                  │                  │
+<span class="ok">┌──────▼──────┐   ┌───────▼───────┐   ┌─────▼──────────┐</span>
+<span class="ok">│ Analytics   │   │ ML Service    │   │ Insight Engine │</span>
+<span class="ok">│ Service     │   │ (Celery)      │   │ (NLP + Rules)  │</span>
+<span class="ok">│             │   │               │   │                │</span>
+<span class="ok">│ • Queries   │   │ • Train       │   │ • NL → SQL       │</span>
+<span class="ok">│ • Aggregates│   │ • Predict     │   │ • Summaries      │</span>
+<span class="ok">│ • Exports   │   │ • Evaluate    │   │ • Recommendations│</span>
+<span class="ok">└──────┬──────┘   └───────┬───────┘   └─────┬──────────┘</span>
+       │                  │                  │
+<span class="warn">┌──────▼──────────────────▼──────────────────▼──────────────────────┐</span>
+<span class="warn">│                     DATA LAYER                                    │</span>
+<span class="warn">│   PostgreSQL (+ TimescaleDB)  │  Redis Cache  │  S3 Model Store    │</span>
+<span class="warn">└─────────────────────────────────────────────────────────────────────┘</span></div>
+    </section>
+
+    <!-- Slide 7: ML Models -->
+    <section class="slide" data-slide="7">
+      <h2>Machine Learning Models</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Type</th>
+            <th>Use Case</th>
+            <th>Algorithm</th>
+            <th>Key Metric</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>RevenueForecaster</code></td>
+            <td>Time Series</td>
+            <td>Sales &amp; revenue prediction</td>
+            <td>Prophet + ARIMA ensemble</td>
+            <td>MAPE &lt; 8%</td>
+          </tr>
+          <tr>
+            <td><code>ChurnPredictor</code></td>
+            <td>Classification</td>
+            <td>Customer retention risk</td>
+            <td>XGBoost</td>
+            <td>AUC-ROC 0.91</td>
+          </tr>
+          <tr>
+            <td><code>AnomalyDetector</code></td>
+            <td>Unsupervised</td>
+            <td>Real-time metric spikes</td>
+            <td>Isolation Forest</td>
+            <td>Precision 0.87</td>
+          </tr>
+          <tr>
+            <td><code>SegmentClusterer</code></td>
+            <td>Clustering</td>
+            <td>Customer segmentation</td>
+            <td>K-Means + DBSCAN</td>
+            <td>Silhouette 0.72</td>
+          </tr>
+          <tr>
+            <td><code>DemandForecaster</code></td>
+            <td>Regression</td>
+            <td>Inventory planning</td>
+            <td>Random Forest</td>
+            <td>RMSE optimized</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="card" style="margin-top: 1rem;">
+        <p><strong style="color: var(--text);">ML Pipeline:</strong> Data validation → Feature engineering → Train/test split → Model fit → Cross-validation → Model registry → Scheduled retraining</p>
+      </div>
+    </section>
+
+    <!-- Slide 8: Database -->
+    <section class="slide" data-slide="8">
+      <h2>PostgreSQL Schema (Core Tables)</h2>
+      <div class="two-col">
+        <div>
+          <table>
+            <thead><tr><th>Table</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>users</code></td><td>Auth, roles, preferences</td></tr>
+              <tr><td><code>data_sources</code></td><td>Connected DB/API configs</td></tr>
+              <tr><td><code>datasets</code></td><td>Imported dataset metadata</td></tr>
+              <tr><td><code>metrics</code></td><td>Time-series KPI values</td></tr>
+              <tr><td><code>ml_models</code></td><td>Model registry &amp; versions</td></tr>
+              <tr><td><code>predictions</code></td><td>Stored inference results</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Table</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>insights</code></td><td>AI-generated insight cards</td></tr>
+              <tr><td><code>dashboards</code></td><td>Dashboard layouts (JSONB)</td></tr>
+              <tr><td><code>alerts</code></td><td>Alert rules &amp; history</td></tr>
+              <tr><td><code>queries</code></td><td>NL query log &amp; SQL cache</td></tr>
+              <tr><td><code>audit_log</code></td><td>Compliance &amp; activity trail</td></tr>
+              <tr><td><code>embeddings</code></td><td>pgvector semantic search</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 1rem;">
+        <p><strong style="color: var(--text);">Sample query:</strong> TimescaleDB hypertable on <code>metrics(timestamp, dataset_id, value)</code> with continuous aggregates for hourly/daily rollups.</p>
+      </div>
+    </section>
+
+    <!-- Slide 9: API -->
+    <section class="slide" data-slide="9">
+      <h2>REST API Overview</h2>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>POST</td><td><code>/api/v1/auth/login</code></td><td>JWT authentication</td></tr>
+          <tr><td>GET</td><td><code>/api/v1/datasets</code></td><td>List imported datasets</td></tr>
+          <tr><td>POST</td><td><code>/api/v1/datasets/upload</code></td><td>Upload CSV / connect source</td></tr>
+          <tr><td>GET</td><td><code>/api/v1/metrics/{id}</code></td><td>Time-series data for charts</td></tr>
+          <tr><td>POST</td><td><code>/api/v1/ml/train</code></td><td>Trigger model training job</td></tr>
+          <tr><td>POST</td><td><code>/api/v1/ml/predict</code></td><td>Run inference on new data</td></tr>
+          <tr><td>POST</td><td><code>/api/v1/insights/query</code></td><td>Natural language data query</td></tr>
+          <tr><td>GET</td><td><code>/api/v1/insights/feed</code></td><td>AI-generated insight cards</td></tr>
+          <tr><td>POST</td><td><code>/api/v1/alerts</code></td><td>Create alert rule</td></tr>
+          <tr><td>WS</td><td><code>/ws/live-metrics</code></td><td>Real-time metric stream</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Slide 10: UI Mockup -->
+    <section class="slide" data-slide="10">
+      <h2>Dashboard Preview</h2>
+      <div class="mockup">
+        <div class="mockup-bar"><span></span><span></span><span></span></div>
+        <div class="mockup-body">
+          <div class="mockup-sidebar">
+            <div class="active">Overview</div>
+            <div>Revenue</div>
+            <div>ML Models</div>
+            <div>Insights</div>
+            <div>Alerts</div>
+            <div>Settings</div>
+          </div>
+          <div class="mockup-main">
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Revenue Overview — Q2 2026</div>
+            <div class="chart-row">
+              <div class="mini-chart">
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Monthly Revenue ($M)</div>
+                <div class="bars">
+                  <div class="bar" style="height: 45%;"></div>
+                  <div class="bar" style="height: 62%;"></div>
+                  <div class="bar" style="height: 58%;"></div>
+                  <div class="bar" style="height: 78%;"></div>
+                  <div class="bar" style="height: 85%;"></div>
+                  <div class="bar" style="height: 92%;"></div>
+                </div>
+              </div>
+              <div class="mini-chart">
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Churn Risk</div>
+                <div style="font-size: 2rem; font-weight: 700; color: var(--warning); margin-top: 1rem;">12.4%</div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);">↑ 2.1% vs last month</div>
+              </div>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">AI Insights</div>
+            <span class="insight-pill up">Revenue up 18% in APAC</span>
+            <span class="insight-pill down">Anomaly: spike in returns (Jun 4)</span>
+            <span class="insight-pill info">Forecast: $4.2M next quarter</span>
+            <span class="insight-pill info">142 high-risk churn accounts</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: Data Flow -->
+    <section class="slide" data-slide="11">
+      <h2>Data Pipeline Flow</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Ingestion</h3>
+          <p>CSV upload, PostgreSQL sync, REST API polling, or Kafka stream. Schema auto-detection and data profiling on import.</p>
+        </div>
+        <div class="card">
+          <h3>2. Processing</h3>
+          <p>Celery workers clean, normalize, and feature-engineer data. Missing values imputed, outliers flagged, types coerced.</p>
+        </div>
+        <div class="card">
+          <h3>3. Storage</h3>
+          <p>Raw data in PostgreSQL tables. Time-series in TimescaleDB hypertables. Embeddings in pgvector for semantic search.</p>
+        </div>
+        <div class="card">
+          <h3>4. ML Training</h3>
+          <p>Scheduled or on-demand jobs train models. Artifacts saved to S3. Metrics logged to MLflow-compatible registry.</p>
+        </div>
+        <div class="card">
+          <h3>5. Inference</h3>
+          <p>Batch predictions nightly; real-time scoring via API. Results stored in <code>predictions</code> table and pushed via WebSocket.</p>
+        </div>
+        <div class="card">
+          <h3>6. Insight Generation</h3>
+          <p>Rule engine + NLP summarizer produces human-readable insight cards. Ranked by impact score and freshness.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: Security -->
+    <section class="slide" data-slide="12">
+      <h2>Security &amp; Compliance</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Authentication &amp; Authorization</h3>
+          <ul>
+            <li>JWT with refresh tokens</li>
+            <li>Role-based access (Admin, Analyst, Viewer)</li>
+            <li>Row-level security in PostgreSQL</li>
+            <li>OAuth 2.0 / SSO integration</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Data Protection</h3>
+          <ul>
+            <li>TLS 1.3 in transit</li>
+            <li>AES-256 encryption at rest</li>
+            <li>PII column masking</li>
+            <li>GDPR-ready data deletion</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Audit &amp; Monitoring</h3>
+          <ul>
+            <li>Full audit log of user actions</li>
+            <li>API rate limiting &amp; DDoS protection</li>
+            <li>Prometheus metrics &amp; alerting</li>
+            <li>Structured logging (JSON)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>ML Governance</h3>
+          <ul>
+            <li>Model versioning &amp; lineage</li>
+            <li>Bias detection reports</li>
+            <li>Reproducible training pipelines</li>
+            <li>Approval workflow for production models</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 13: Roadmap -->
+    <section class="slide" data-slide="13">
+      <h2>Product Roadmap</h2>
+      <div class="timeline">
+        <div class="timeline-item done">
+          <h4>Phase 1 — MVP</h4>
+          <p>Core dashboards, CSV import, 2 ML models, basic alerts</p>
+        </div>
+        <div class="timeline-item done">
+          <h4>Phase 2 — ML Hub</h4>
+          <p>Model registry, auto-retraining, A/B testing, NL queries</p>
+        </div>
+        <div class="timeline-item">
+          <h4>Phase 3 — Enterprise</h4>
+          <p>SSO, multi-tenancy, custom connectors, white-label</p>
+        </div>
+        <div class="timeline-item future">
+          <h4>Phase 4 — AI Agent</h4>
+          <p>Autonomous insight discovery, auto-dashboard generation</p>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top: 2rem;">
+        <div class="card">
+          <h3>Near-term</h3>
+          <p>LLM-powered report generation, Snowflake connector, mobile-responsive views.</p>
+        </div>
+        <div class="card">
+          <h3>Mid-term</h3>
+          <p>Federated learning, real-time feature store, embedded analytics SDK.</p>
+        </div>
+        <div class="card">
+          <h3>Long-term</h3>
+          <p>Multi-modal data (images, text), causal inference engine, marketplace for pre-built models.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 14: Getting Started -->
+    <section class="slide" data-slide="14">
+      <h2>Getting Started</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Quick Start (Docker)</h3>
+          <pre style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.7; margin-top: 0.5rem;">git clone https://github.com/org/insightai.git
+cd insightai
+docker compose up -d
+
+# Frontend → http://localhost:3000
+# API docs  → http://localhost:8000/docs
+# Default login: admin@insightai.io</pre>
+        </div>
+        <div class="card">
+          <h3>Local Development</h3>
+          <pre style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.7; margin-top: 0.5rem;"># Backend
+cd backend && pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+# Frontend
+cd frontend && npm install && npm start
+
+# Database
+psql -f scripts/init_schema.sql</pre>
+        </div>
+      </div>
+      <div class="badge-row" style="margin-top: 1.5rem;">
+        <span class="badge accent">docs.insightai.io</span>
+        <span class="badge">GitHub: insightai</span>
+        <span class="badge">MIT License</span>
+        <span class="badge">OpenAPI 3.1</span>
+      </div>
+    </section>
+
+    <!-- Slide 15: Thank You -->
+    <section class="slide" data-slide="15">
+      <div class="logo">INSIGHTAI</div>
+      <h1><span class="gradient-text">Thank You</span></h1>
+      <p class="subtitle">
+        InsightAI turns data into decisions — powered by Python, React, PostgreSQL, and production-grade ML.
+      </p>
+      <div class="grid-3" style="margin-top: 2.5rem; max-width: 700px;">
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📧</div>
+          <p>contact@insightai.io</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🌐</div>
+          <p>github.com/insightai</p>
+        </div>
+        <div class="card" style="text-align: center;">
+          <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📖</div>
+          <p>docs.insightai.io</p>
+        </div>
+      </div>
+      <p style="margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+        Press <kbd style="background: var(--bg-card); padding: 0.2rem 0.5rem; border-radius: 4px;">→</kbd> or click Next to navigate slides
+      </p>
+    </section>
+
+  </div>
+
+  <div class="slide-num" id="slideNum">1 / 15</div>
+  <nav class="nav">
+    <button id="prevBtn" aria-label="Previous slide">← Prev</button>
+    <button id="nextBtn" aria-label="Next slide">Next →</button>
+  </nav>
+
+  <script>
+    const slides = document.querySelectorAll(".slide");
+    const total = slides.length;
+    let current = 0;
+
+    const progress = document.getElementById("progress");
+    const slideNum = document.getElementById("slideNum");
+
+    function showSlide(index) {
+      slides[current].classList.remove("active");
+      current = Math.max(0, Math.min(index, total - 1));
+      slides[current].classList.add("active");
+      progress.style.width = ((current + 1) / total * 100) + "%";
+      slideNum.textContent = (current + 1) + " / " + total;
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => showSlide(current - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => showSlide(current + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); showSlide(current + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); showSlide(current - 1); }
+      if (e.key === "Home") showSlide(0);
+      if (e.key === "End") showSlide(total - 1);
+    });
+
+    let touchStartX = 0;
+    document.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener("touchend", (e) => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) showSlide(current + (diff > 0 ? 1 : -1));
+    });
+  </script>
+</body>
+</html>
